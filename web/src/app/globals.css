@@ -1,0 +1,126 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+.page-bg {
+  position: relative;
+}
+
+.rounded-card {
+  border-radius: 0.25rem;
+  background-color: transparent;
+}
+
+#gallery.rounded-card {
+  background-color: transparent;
+}
+
+#office.rounded-card {
+  background-color: transparent;
+}
+
+#admin.rounded-card {
+  background-color: transparent;
+}
+
+#instagram.rounded-card {
+  background-color: transparent;
+}
+
+.rounded-card:not(#gallery) h1,
+.rounded-card:not(#gallery) h2,
+.rounded-card:not(#gallery) h3,
+.rounded-card:not(#gallery) h4 {
+  color: #020617;
+}
+
+.rounded-card:not(#gallery) p:not(.text-pink-400),
+.rounded-card:not(#gallery) span:not(.text-pink-400),
+.rounded-card:not(#gallery) li:not(.text-pink-400) {
+  color: #020617;
+}
+
+.page-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: url("/hoogee-logo.png");
+  background-repeat: no-repeat;
+  background-position: calc(50% + 1vw) center;
+  background-size: 115vw auto;
+  opacity: 0.03;
+  pointer-events: none;
+  z-index: -1;
+}
+
+.scroll-y-hidden-bar {
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.scroll-y-hidden-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.card-image-bleed {
+  position: relative;
+  overflow: hidden;
+}
+
+.card-image-bleed::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  z-index: 0;
+}
+
+.card-image-bleed--fields::before {
+  background-image: url("/kartta.png");
+}
+
+.card-image-bleed--gallery::before {
+  background-image: url("/galleria.png");
+}
+
+.card-image-bleed--dark::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(15, 23, 42, 0.4),
+    rgba(15, 23, 42, 0.2)
+  );
+  z-index: 0;
+}
+
+.card-image-bleed > * {
+  position: relative;
+  z-index: 1;
+}
+
+#next-match,
+#welcome,
+#news,
+#fields,
+#gallery {
+  min-height: 180px;
+}
+
+@media (max-width: 400px) {
+  .hero-title {
+    font-size: 32px;
+  }
+  .hero-subtitle {
+    font-size: 22px;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-bg::before {
+    background-size: 135vw auto;
+  }
+}

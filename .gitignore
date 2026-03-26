@@ -1,0 +1,14 @@
+# Dependencies
+web/node_modules/
+
+# Next.js
+web/.next/
+web/out/
+
+# Env (secrets — never commit)
+web/.env*.local
+.env*.local
+
+# OS / editor
+.DS_Store
+*.log

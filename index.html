@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="fi" class="h-full">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Hoogee - Etusivu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              hoogeeBlue: "#1f365a",
+              hoogeeLightBlue: "#7c93c4",
+              hoogeeBg: "#e9edf4",
+            },
+            fontFamily: {
+              sans: [
+                "SF Compact Text",
+                "SF Compact Display",
+                "-apple-system",
+                "system-ui",
+                "SF Pro Text",
+                "ui-sans-serif",
+                "sans-serif",
+              ],
+            },
+            boxShadow: {
+              card: "0 14px 28px rgba(0,0,0,0.06)",
+            },
+            borderRadius: {
+              card: "9px",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      .page-bg {
+        position: relative;
+      }
+
+      .page-bg::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: url("hoogee-logo.png");
+        background-repeat: no-repeat;
+        background-position: calc(50% + 1vw) center;
+        background-size: 115vw auto;
+        opacity: 0.1; /* 10 % läpinäkyvyys */
+        pointer-events: none;
+        z-index: -1;
+      }
+
+      .scroll-y-hidden-bar {
+        overflow-y: auto;
+        scrollbar-width: none; /* Firefox */
+        -ms-overflow-style: none; /* vanhat IE/Edge */
+      }
+
+      .scroll-y-hidden-bar::-webkit-scrollbar {
+        display: none; /* WebKit */
+      }
+
+      .card-image-bleed {
+        position: relative;
+        overflow: hidden;
+      }
+
+      .card-image-bleed::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-size: cover;
+        background-position: center;
+        z-index: 0;
+      }
+
+      .card-image-bleed--fields::before {
+        background-image: url("kartta.png");
+      }
+
+      .card-image-bleed--gallery::before {
+        background-image: url("galleria.png");
+      }
+
+      .card-image-bleed--dark::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(15, 23, 42, 0.7),
+          rgba(15, 23, 42, 0.45)
+        );
+        z-index: 0;
+      }
+
+      .card-image-bleed > * {
+        position: relative;
+        z-index: 1;
+      }
+
+      #next-match,
+      #welcome,
+      #results,
+      #fields,
+      #gallery {
+        min-height: 180px;
+      }
+
+      @media (max-width: 400px) {
+        .hero-title {
+          font-size: 32px;
+        }
+
+        .hero-subtitle {
+          font-size: 22px;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .page-bg::before {
+          background-size: 135vw auto;
+        }
+      }
+    </style>
+  </head>
+  <body
+    class="h-full bg-hoogeeBg font-sans text-slate-900 text-[13px] leading-relaxed page-bg"
+  >
+    <div class="min-h-screen flex flex-col">
+      <!-- Yläpalkki -->
+      <header class="w-full mt-10">
+        <div
+          class="max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 h-10 sm:h-11 flex items-center justify-between gap-4 text-[11px]"
+        >
+          <div class="flex items-center gap-3">
+            <img
+              src="hoogee-logo.png"
+              alt="Hoogee-logo"
+              class="h-7 w-auto object-contain"
+            />
+            <label class="relative">
+              <span class="sr-only">Joukkueet</span>
+              <select
+                id="team-select"
+                class="appearance-none rounded-full border border-slate-200 bg-white px-3 py-1 pr-7 text-[11px] shadow-sm hover:bg-slate-50 transition cursor-pointer"
+              >
+                <option value="">JOUKKUEET</option>
+                <option>T2020</option>
+                <option>T2019</option>
+                <option>T2018</option>
+                <option>T2017</option>
+                <option>T2016</option>
+                <option>T2015</option>
+                <option>T2014</option>
+                <option>T2013</option>
+                <option>T2012</option>
+                <option>T2011</option>
+                <option>P2020</option>
+                <option>P2019</option>
+                <option>P2018</option>
+                <option>P2017</option>
+                <option>P2016</option>
+                <option>P2015</option>
+                <option>P2014</option>
+                <option>P2013</option>
+                <option>P2012</option>
+                <option>P2011</option>
+              </select>
+              <span
+                class="pointer-events-none absolute inset-y-0 right-2 flex items-center text-[10px] text-slate-400"
+                >▼</span
+              >
+            </label>
+          </div>
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-slate-100"
+              aria-label="Haku"
+            >
+              <img src="etsi.png" alt="" class="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              class="w-7 h-7 flex items-center justify-center rounded-full hover:bg-slate-100"
+              aria-label="Ostoskori"
+            >
+              <img src="ostoskarry.png" alt="" class="w-4 h-4" />
+            </button>
+            <div id="card-menu-container" class="relative">
+              <button
+                id="card-menu-button"
+                type="button"
+                class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 shadow-sm hover:bg-slate-50 transition cursor-pointer text-xs font-medium text-slate-700"
+                onclick="toggleCardMenu()"
+              >
+                <span class="sr-only" id="card-menu-label">Valikko</span>
+                <span aria-hidden="true">☰</span>
+                <span aria-hidden="true">VALIKKO</span>
+              </button>
+              <div
+                id="card-menu"
+                class="hidden absolute right-0 mt-1 w-44 rounded-card bg-white shadow-card border border-slate-100 py-1 text-[11px] z-20 max-h-[70vh] overflow-y-auto"
+              >
+                <!-- Valikon rivit generoidaan skriptistä CARD_MENU_ITEMS -taulukosta. Kun lisäät uuden kortin sivulle, lisää se myös tähän taulukkoon. -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <div class="flex-1 flex justify-center px-3 py-6 sm:py-10">
+        <!-- Keskikolumni -->
+        <div
+          class="relative w-full max-w-6xl px-4 sm:px-8 lg:px-10 flex flex-col gap-6"
+        >
+          <!-- Hero-otsikko -->
+          <header class="relative z-10">
+            <h1
+              class="hero-title leading-none text-[40px] sm:text-[46px] lg:text-[52px] font-semibold tracking-[0.08em] text-hoogeeBlue"
+            >
+              HOOGEESSA
+              <span
+                class="hero-subtitle block text-slate-700 font-light tracking-[0.08em] text-[28px] sm:text-[32px] mt-1"
+                >ON HYVÄ OLLA</span
+              >
+            </h1>
+          </header>
+
+          <!-- Kortit -->
+          <main
+            class="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 sm:gap-4"
+          >
+          <!-- Rivi 1: seuraava ottelu, ajankohtaista, sää -->
+          <section
+            id="next-match"
+            data-widget="next-match"
+            class="col-span-1 sm:col-span-2 lg:col-span-5 bg-hoogeeBlue rounded-card shadow-card p-4 flex flex-col gap-3"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-white/70">
+              SEURAAVA OTTELU
+            </h2>
+            <div class="flex flex-1 flex-col">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-3xl font-semibold text-white">T2013 - HYPS</p>
+                <div class="flex flex-col items-end gap-1 text-right">
+                  <p class="text-[10px] uppercase tracking-wide text-white/60">
+                    ALKAA
+                  </p>
+                  <p class="text-2xl font-semibold text-pink-400">12:10:08</p>
+                  <p class="text-[10px] uppercase tracking-wide text-white/60">
+                    PÄÄSTÄ
+                  </p>
+                </div>
+              </div>
+              <p class="mt-auto text-xs text-white/70">MATINKYLÄ TN2</p>
+            </div>
+          </section>
+
+          <section
+            id="news"
+            data-widget="news"
+            class="bg-white rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-1 lg:col-span-5"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              AJANKOHTAISTA
+            </h2>
+            <div
+              class="text-xs text-slate-600 max-h-28 scroll-y-hidden-bar pr-1 transition-all"
+            >
+              <ul class="space-y-2">
+                <li>
+                  <p class="font-semibold uppercase">Kausi 2026 käynnissä</p>
+                  <p>
+                    Uusi kausi on alkanut kaikilla ikäluokilla. Tutustu
+                    joukkueiden harjoitusryhmiin ja löydä oma paikkasi kentältä.
+                  </p>
+                </li>
+                <li>
+                  <p class="font-semibold uppercase">Valmentajien vinkit</p>
+                  <p>
+                    Valmentajat kokosivat tärkeimmät harjoitusvinkit arkeen.
+                    Lue, miten yhdistät leikin, pelin ja kehittymisen
+                    lapsesi tasolle sopivalla tavalla.
+                  </p>
+                </li>
+                <li>
+                  <p class="font-semibold uppercase">Kevään tapahtumat</p>
+                  <p>
+                    Kevään kalenteri on täynnä turnauksia ja seurapäiviä.
+                    Kurkkaa, milloin omalla joukkueellasi on seuraava
+                    tapahtuma ja merkitse päivämäärät ylös.
+                  </p>
+                </li>
+                <li>
+                  <p class="font-semibold uppercase">Uudet joukkueet</p>
+                  <p>
+                    Pienimpien ikäluokkien uudet joukkueet aloittavat
+                    harjoittelun keväällä 2026. Mukaan voi tulla ilman
+                    aiempaa kokemusta, tärkeintä on innostus.
+                  </p>
+                </li>
+                <li>
+                  <p class="font-semibold uppercase">Vanhempaininfo</p>
+                  <p>
+                    Järjestämme vanhemmille infoillan Hoogeen toiminnasta,
+                    pelisäännöistä ja vapaaehtoistehtävistä. Tervetuloa
+                    kuulolle ja kysymään mieltä askarruttavia asioita.
+                  </p>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <section
+            id="weather"
+            data-widget="weather"
+            class="relative bg-white rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-1 lg:col-span-2"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              SÄÄ
+            </h2>
+            <div class="flex flex-col flex-1">
+              <div class="flex flex-1 items-center">
+                <p class="text-4xl font-semibold text-pink-400">-6°</p>
+              </div>
+              <div
+                class="flex items-baseline justify-between text-xs text-slate-500"
+              >
+                <p>Matinkylä</p>
+                <p>03.03.</p>
+              </div>
+            </div>
+            <div class="absolute right-3 top-3 text-3xl">☀️</div>
+          </section>
+
+          <!-- Rivi 2: tervetuloa, tulokset, viikon pelaaja (tuplakorkea) -->
+          <section
+            id="welcome"
+          class="bg-white rounded-card shadow-card p-4 flex flex-col justify-between gap-3 col-span-1 sm:col-span-2 lg:col-span-5"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              TERVETULOA
+            </h2>
+          <div class="flex flex-col gap-4">
+              <p class="text-xs text-slate-600">
+                Sinä ja perheesi olette lämpimästi tervetulleita tutustumaan
+                seuraamme ja hauskaan seuratoimintaan.
+              </p>
+            <div class="flex justify-end">
+              <button
+                class="inline-flex items-center justify-center rounded-full bg-hoogeeBlue text-[11px] font-semibold text-white whitespace-nowrap px-4 py-1.5"
+              >
+                Mukaan!
+              </button>
+            </div>
+            </div>
+          </section>
+
+          <section
+            id="results"
+            data-widget="results"
+            class="bg-hoogeeBlue rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-2 lg:col-span-5"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-white/70">
+              TULOKSET
+            </h2>
+            <div
+              class="text-xs text-white/90 max-h-24 scroll-y-hidden-bar pr-1"
+            >
+              <ul class="space-y-1">
+                <li class="flex items-center justify-between">
+                  <span>T2013 - HYPS</span>
+                  <span class="font-semibold text-pink-400">2–1</span>
+                </li>
+                <li class="flex items-center justify-between">
+                  <span>T2015 - EPS</span>
+                  <span class="font-semibold text-pink-400">1–1</span>
+                </li>
+                <li class="flex items-center justify-between">
+                  <span>P2014 - FC HONKA</span>
+                  <span class="font-semibold text-pink-400">3–2</span>
+                </li>
+                <li class="flex items-center justify-between">
+                  <span>P2013 - HJK</span>
+                  <span class="font-semibold text-pink-400">0–0</span>
+                </li>
+                <li class="flex items-center justify-between">
+                  <span>T2012 - FC ESPOO</span>
+                  <span class="font-semibold text-pink-400">1–3</span>
+                </li>
+                <li class="flex items-center justify-between">
+                  <span>P2011 - GRIFK</span>
+                  <span class="font-semibold text-pink-400">4–2</span>
+                </li>
+                <li class="flex items-center justify-between">
+                  <span>T2010 - KPV</span>
+                  <span class="font-semibold text-pink-400">2–2</span>
+                </li>
+                <li class="flex items-center justify-between">
+                  <span>P2009 - TPS</span>
+                  <span class="font-semibold text-pink-400">1–0</span>
+                </li>
+                <li class="flex items-center justify-between">
+                  <span>NAISTEN EDUSTUS - VJS</span>
+                  <span class="font-semibold text-pink-400">3–1</span>
+                </li>
+                <li class="flex items-center justify-between">
+                  <span>MIESTEN EDUSTUS - PK-35</span>
+                  <span class="font-semibold text-pink-400">0–2</span>
+                </li>
+              </ul>
+            </div>
+          </section>
+
+          <section
+            id="player-of-the-week"
+            data-widget="player-highlight"
+          class="bg-white rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-2 lg:col-span-2 lg:row-span-2 lg:min-h-[260px]"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              VIIKON PELAAJA
+            </h2>
+          <div class="flex flex-row-reverse lg:flex-col items-stretch gap-3">
+            <div class="flex-shrink-0 flex items-center justify-center lg:mt-auto">
+                <img
+                  src="amelie.png"
+                  alt="Viikon pelaaja Amelié von Schantz"
+                  class="w-20 h-20 sm:w-24 sm:h-24 lg:w-28 lg:h-28 rounded-xl object-cover bg-slate-100"
+                />
+              </div>
+              <div
+                class="text-xs max-h-32 scroll-y-hidden-bar pr-1 flex-1 max-w-[13rem]"
+              >
+                <p class="font-semibold text-slate-900">
+                  Amelié von Schantz
+                </p>
+                <p class="font-semibold text-slate-900 mt-1">T2013</p>
+                <div class="h-2"></div>
+                <p class="text-slate-600">
+                  Ahkera harjoittelija ja kannustava joukkuetoveri. Amelié
+                  näyttää esimerkkiä harjoituksissa, auttaa kavereita ja
+                  uskaltaa yrittää uusia asioita pallon kanssa.
+                </p>
+                <p class="text-slate-600 mt-1">
+                  Valmentajat kiittävät erityisesti iloisesta asenteesta,
+                  keskittymisestä treeneissä ja rohkeudesta pelitilanteissa.
+                </p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Rivi 3: kentät ja Hoogee Bonito -->
+          <section
+            id="fields"
+            class="card-image-bleed card-image-bleed--fields rounded-card shadow-card overflow-hidden flex flex-col col-span-1 sm:col-span-2 lg:col-span-5"
+          >
+            <div class="px-4 pt-4 pb-2">
+              <h2
+                class="mb-2 text-xs font-semibold tracking-wide text-slate-500"
+              >
+                KENTÄT
+              </h2>
+            </div>
+          </section>
+
+          <section
+            id="gallery"
+            class="card-image-bleed card-image-bleed--gallery card-image-bleed--dark rounded-card shadow-card overflow-hidden flex flex-col col-span-1 sm:col-span-2 lg:col-span-5"
+          >
+            <div class="px-4 pt-4 pb-2">
+              <h2
+                class="mb-2 text-xs font-semibold tracking-wide text-white drop-shadow-sm"
+              >
+                GALLERIA
+              </h2>
+            </div>
+          </section>
+
+          <!-- Rivi 4: osallistumis%, shop, Drift shop -->
+          <section
+            id="attendance"
+            data-widget="attendance"
+            class="bg-white rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-1 lg:col-span-4"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              KUUKAUDEN OSALLISTUMIS%
+            </h2>
+            <p class="text-2xl font-semibold text-pink-400">73%</p>
+            <p class="text-[11px] text-slate-500">Koko seuran tasolla.</p>
+          </section>
+
+          <section
+            id="shop"
+            data-widget="shop"
+            class="bg-white rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-1 lg:col-span-4"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              SHOP
+            </h2>
+            <div class="flex items-center justify-between gap-3">
+              <div class="text-xs text-slate-600">
+                <p
+                  onmouseover="document.getElementById('shop-image').src='kaulahuivi.png'"
+                >
+                  Seurahuivi 18 €
+                </p>
+                <p
+                  onmouseover="document.getElementById('shop-image').src='pipo.png'"
+                >
+                  Pipo 10 €
+                </p>
+                <p
+                  onmouseover="document.getElementById('shop-image').src='lippis.png'"
+                >
+                  Lippis 18 €
+                </p>
+              </div>
+              <img
+                id="shop-image"
+                src="kaulahuivi.png"
+                alt="Hoogee-lippis"
+                class="w-24 h-24 rounded-2xl object-cover bg-slate-100"
+              />
+            </div>
+          </section>
+
+          <section
+            id="drift-shop"
+            class="bg-white rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-2 lg:col-span-4"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              DRIFT SHOP
+            </h2>
+            <div
+              class="text-xs text-slate-600 max-h-24 scroll-y-hidden-bar pr-1"
+            >
+              <p>
+                Laita vanhat ja hyväkuntoiset varusteet kiertoon! Tällä
+                palstalla voit myydä pieneksi jääneitä vaatteita ja varusteita
+                ja tehdä löytöjä lasten kasvaessa.
+              </p>
+              <p class="mt-2">
+                Lisää ilmoitukseen esimerkiksi tuotteen koko, kunto ja
+                noutopaikka, niin oikea ostaja löytää varusteet helposti ja
+                nopeasti. Voit liittää mukaan myös lyhyen tarinan varusteiden
+                taustasta.
+              </p>
+              <p class="mt-2">
+                Drift Shop päivittyy kausittain, joten käy säännöllisesti
+                kurkkaamassa, mitä uusia varusteita on tullut tarjolle ja mitä
+                omasta varustekorista voisi jo laittaa eteenpäin seuraavalle
+                pelaajalle.
+              </p>
+            </div>
+          </section>
+
+          <!-- Rivi 5: yhteistyössä, tiedotteet, leirit -->
+          <section
+            id="partners"
+            class="bg-white rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-1 lg:col-span-3"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              YHTEISTYÖSSÄ
+            </h2>
+            <div class="flex items-center justify-center">
+              <div class="grid grid-cols-2 gap-2 w-full">
+                <img
+                  src="intersport.png"
+                  alt="Intersport"
+                  class="h-8 w-full rounded-lg object-contain bg-slate-50 px-2 py-1"
+                />
+                <img
+                  src="k-market_sorsakivi.png"
+                  alt="K-Market Sorsakivi"
+                  class="h-8 w-full rounded-lg object-contain bg-slate-50 px-2 py-1"
+                />
+                <img
+                  src="lahitapiola.png"
+                  alt="LähiTapiola"
+                  class="h-8 w-full rounded-lg object-contain bg-slate-50 px-2 py-1"
+                />
+                <img
+                  src="pihlajalinna.png"
+                  alt="Pihlajalinna"
+                  class="h-8 w-full rounded-lg object-contain bg-slate-50 px-2 py-1"
+                />
+              </div>
+            </div>
+          </section>
+
+          <section
+            id="announcements"
+            class="bg-white rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-1 lg:col-span-3"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              TIEDOTTEET
+            </h2>
+            <p class="text-xs text-slate-600">
+              Tämän viikon harjoitusajat ja kenttämuutokset. Muistathan lukea
+              myös kausitiedotteen.
+            </p>
+          </section>
+
+          <section
+            id="camps"
+            class="bg-white rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-2 lg:col-span-3"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              LEIRIT
+            </h2>
+            <p class="text-xs text-slate-600">
+              Leiripäivät ja -viikot loma-aikoina, ilmoittaudu mukaan.
+            </p>
+          </section>
+
+          <!-- Rivi 6: JPK, Hoogeen tarina, toimisto, admin (kapeammat) -->
+          <section
+            id="football-school"
+            class="bg-white rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-1 lg:col-span-3"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              JALKAPALLOKOULU (JPK)
+            </h2>
+            <p class="text-xs text-slate-600">
+              Perheen ihan ensimmäinen futiskokemus – tervetuloa aloittamaan
+              harrastaminen!
+            </p>
+          </section>
+
+          <section
+            id="hoogee-bonito"
+            class="bg-white rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-1 lg:col-span-3"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              HOOGEE BONITO
+            </h2>
+            <p class="text-xs text-slate-600">
+              Koko seuralle avoin matalan kynnyksen pelitapahtuma, jossa
+              nautitaan futiksesta ja hyvästä seurasta.
+            </p>
+          </section>
+          <section
+            id="hoogee-femma"
+            class="bg-white rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-1 lg:col-span-3"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              HOOGEEN FEMMA
+            </h2>
+            <p class="text-xs text-slate-600">
+              Hoogeen 5km lenkki juostaan taas ensi torstaina. Startti
+              Mellstenin rannasta.
+            </p>
+          </section>
+
+          <section
+            id="hoogee-story"
+            class="bg-white rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-1 lg:col-span-3"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              HOOGEEN TARINA
+            </h2>
+            <p class="text-xs text-slate-600">
+              Hoogee on perustettu vuonna 1980. Hoogeen tarina jatkuu uusien
+              junnujen myötä joka vuosi.
+            </p>
+          </section>
+
+          <section
+            id="office"
+            class="bg-white rounded-card shadow-card p-4 flex flex-col gap-3 col-span-1 sm:col-span-1 lg:col-span-2"
+          >
+            <h2 class="mb-2 text-xs font-semibold tracking-wide text-slate-500">
+              TOIMISTO
+            </h2>
+            <p class="text-xs text-slate-600">
+              Madetie 4A, 02170 ESPOO.
+              <br />
+              <span class="whitespace-nowrap">toimisto@</span>
+              <br />
+              <span class="whitespace-nowrap">hoogee.fi</span>
+            </p>
+          </section>
+
+          <section
+            id="admin"
+            data-widget="admin"
+            class="bg-white rounded-card shadow-card p-4 flex items-center justify-between col-span-1 sm:col-span-1 lg:col-span-2"
+          >
+            <p class="mb-0 text-xs font-semibold tracking-wide text-slate-500">
+              ADMIN
+            </p>
+            <button
+              class="w-8 h-8 rounded-full border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50"
+            >
+              ⚙️
+            </button>
+          </section>
+        </main>
+      </div>
+    </div>
+    <script>
+      // Kaikki kortit valikossa. Kun lisäät uuden kortin sivulle (section id="..."), lisää tähän yksi kohde: { id: "kortin-id", label: "Valikossa näkyvä nimi" }.
+      var CARD_MENU_ITEMS = [
+        { id: "", label: "Etusivu" },
+        { id: "next-match", label: "Seuraava ottelu" },
+        { id: "news", label: "Ajankohtaista" },
+        { id: "weather", label: "Sää" },
+        { id: "welcome", label: "Tervetuloa" },
+        { id: "results", label: "Tulokset" },
+        { id: "player-of-the-week", label: "Viikon pelaaja" },
+        { id: "fields", label: "Kentät" },
+        { id: "gallery", label: "Galleria" },
+        { id: "attendance", label: "Kuukauden osallistumis%" },
+        { id: "shop", label: "Shop" },
+        { id: "drift-shop", label: "Drift Shop" },
+        { id: "partners", label: "Yhteistyössä" },
+        { id: "announcements", label: "Tiedotteet" },
+        { id: "camps", label: "Leirit" },
+        { id: "football-school", label: "Jalkapallokoulu (JPK)" },
+        { id: "hoogee-bonito", label: "Hoogee Bonito" },
+        { id: "hoogee-femma", label: "Hoogeen Femma" },
+        { id: "hoogee-story", label: "Hoogeen tarina" },
+        { id: "office", label: "Toimisto" },
+        { id: "admin", label: "Admin" },
+      ];
+
+      function buildCardMenu() {
+        var menu = document.getElementById("card-menu");
+        if (!menu) return;
+        menu.innerHTML = "";
+        CARD_MENU_ITEMS.forEach(function (item) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "block w-full text-left px-3 py-1.5 hover:bg-slate-50";
+          btn.textContent = item.label;
+          btn.onclick = function () {
+            selectCardFromMenu(item.id, item.label);
+          };
+          menu.appendChild(btn);
+        });
+      }
+
+      function handleCardSelect(cardId) {
+        var id = cardId.charAt(0) === "#" ? cardId : "#" + cardId;
+        var el = document.querySelector(id);
+        if (!el) return;
+        try {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+        } catch (e) {
+          el.scrollIntoView();
+        }
+        el.classList.add("ring", "ring-pink-400", "ring-offset-2");
+        setTimeout(function () {
+          el.classList.remove("ring", "ring-pink-400", "ring-offset-2");
+        }, 800);
+      }
+
+      function toggleCardMenu() {
+        var menu = document.getElementById("card-menu");
+        if (!menu) return;
+        menu.classList.toggle("hidden");
+      }
+
+      function selectCardFromMenu(cardId, label) {
+        var labelEl = document.getElementById("card-menu-label");
+        if (labelEl) {
+          labelEl.textContent = label;
+        }
+        var menu = document.getElementById("card-menu");
+        if (menu && !menu.classList.contains("hidden")) {
+          menu.classList.add("hidden");
+        }
+        if (!cardId) {
+          try {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          } catch (e) {
+            window.scrollTo(0, 0);
+          }
+          return;
+        }
+        handleCardSelect(cardId);
+      }
+
+      document.addEventListener("click", function (event) {
+        var menu = document.getElementById("card-menu");
+        var container = document.getElementById("card-menu-container");
+        if (!menu || !container) return;
+        if (!container.contains(event.target)) {
+          menu.classList.add("hidden");
+        }
+      });
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", buildCardMenu);
+      } else {
+        buildCardMenu();
+      }
+    </script>
+  </body>
+</html>
+
